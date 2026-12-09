@@ -39,7 +39,9 @@ COCO-pretrained Faster R-CNN with a new head for my 7 classes, trained on 36 lab
 |---|---|---|
 | IoU ≥ 0.5 | **100%** (52 of 52) | **96%** |
 | IoU ≥ 0.75 (stricter) | 94% | 91% |
+
 IoU = how much a predicted box overlaps the box I drew by hand (1.0 = identical).
+
 For comparison, the COCO-pretrained detector before fine-tuning (notebook 06) could not see pen or charger at all: it called a pen a "knife" and a charger cable a "toothbrush".
 
 ### Demo on new photos
