@@ -1,8 +1,9 @@
 # Tabletop Object Perception
 
-A computer vision project to learn PyTorch and build the "eyes" of a robot: find everyday objects on a table, say what they are, and say where they are.
+A PyTorch object detector that finds 7 everyday objects on a table (book, bottle, cell phone, charger, cup, pen, remote) and draws a labelled box around each one. Fine-tuned on my own labelled photos, it found **52 of 52 objects with 96% of its boxes correct** on 10 unseen test photos.
 
-It is my first project towards **embodied AI** (the AI that lets a robot perceive and act in the physical world). Everything here was built, trained and evaluated by me in Google Colab, using my own phone photos plus public data.
+It is my first project towards **embodied AI**: the perception part of a robot, before any planning or movement. Built in Google Colab with my own phone photos plus public COCO data.
+
 
 <img width="562" height="417" alt="demo_example" src="https://github.com/user-attachments/assets/9196597a-98a1-4a2b-a19c-c6f94f869ea1" />
 
@@ -38,19 +39,19 @@ COCO-pretrained Faster R-CNN with a new head for my 7 classes, trained on 36 lab
 |---|---|---|
 | IoU ≥ 0.5 | **100%** (52 of 52) | **96%** |
 | IoU ≥ 0.75 (stricter) | 94% | 91% |
-
+IoU = how much a predicted box overlaps the box I drew by hand (1.0 = identical).
 For comparison, the COCO-pretrained detector before fine-tuning (notebook 06) could not see pen or charger at all: it called a pen a "knife" and a charger cable a "toothbrush".
 
 ### Demo on new photos
 
-Tested on photos that are in neither the train nor the test set. It found phone, charger, bottle, pen, book and remote correctly at 0.97 to 1.00. One failure: a computer mouse, an object it has never seen, was labelled `cell_phone` (0.53), because the model can only name the 7 classes it knows. A higher confidence threshold (0.8) removed that box in this photo, but I have not measured what a higher threshold does to recall on the test set.
+Tested on photos that are in neither the train nor the test set. It found phone, charger, bottle, pen, book and remote correctly at 0.79 to 1.00. One failure: a computer mouse, an object it has never seen, was labelled `cell_phone` (0.53), because the model can only name the 7 classes it knows. A higher confidence threshold (0.8) removed that box in this photo, but I have not measured what a higher threshold does to recall on the test set.
 
 ## Limits
 
 - **One main table, same objects.** The training and test photos are all of my own objects on one study table, so the model has learned *my* pen, mug and bottle, not pens, mugs and bottles in general. A few informal demo photos on other surfaces worked, but I have not measured performance on other surfaces, lighting or other examples of these objects.
 - **Small test sets.** 70 photos for the classifier and 10 photos (52 objects) for the detector. The numbers are an encouraging sign, not a precise score, and some classes have only 4 to 10 test objects.
 - **Single runs.** Each result comes from one training run, with no repeats to measure variation.
-- **Unknown objects may get forced into a known class**
+- **Unknown objects may get forced into a known class.**
 - Not a robot: it finds objects in photos, and does not plan or move anything.
 
 ## Repository
@@ -95,6 +96,12 @@ and set the path at the top of the notebook. Class names: book, bottle, cell_pho
 
 Python, PyTorch, torchvision, Google Colab, makesense.ai
 
-## Author
+## What I learned
+- A validation set taken from the same photo session as the training set scored 100%, while the held-out test photos exposed the real weaknesses. The held-out test set is what counts.
+- Class definitions matter: COCO's "cup" includes drinking glasses, so my classifier confused cups with bottles until I fine-tuned deeper layers (cup 47% to 83% on COCO crops).
+- Looking at the mistakes taught me more than the accuracy: in the 3-object pilot, brightness differed between classes, so the model might have used lighting as a shortcut. I could not confirm this with so few photos.
+- Fine-tuning a detector needs labelled boxes, which meant labelling 46 photos by hand. A ready-made detector could not see pen or charger at all.
+
+##
 
 Asmi Jain, B.Tech (Computer Science and Business Systems), Pandit Deendayal Energy University
