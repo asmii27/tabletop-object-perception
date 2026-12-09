@@ -1,17 +1,100 @@
 # Tabletop Object Perception
 
-A computer vision project to learn PyTorch and build the "eyes" of a robot: recognising everyday objects from phone photos. Part of my path towards embodied AI.
+A computer vision project to learn PyTorch and build the "eyes" of a robot: find everyday objects on a table, say what they are, and say where they are.
 
-**Status:** work in progress
+It is my first project towards **embodied AI** (the AI that lets a robot perceive and act in the physical world). Everything here was built, trained and evaluated by me in Google Colab, using my own phone photos plus public data.
 
-## Done so far
-- PyTorch basics and a small CNN on Fashion-MNIST (90.3% test accuracy)
-- Transfer learning with ResNet18 on Flowers102 (80.2%)
-- Custom 3-object dataset (book, charger, pen): 93.3% test accuracy on 30 photos, with a failure analysis
+<img width="562" height="417" alt="demo_example" src="https://github.com/user-attachments/assets/9196597a-98a1-4a2b-a19c-c6f94f869ea1" />
+
+*Detector output at confidence threshold 0.5 on a new photo that is not in the training or test set (pen and book 1.00, bottle 0.99, remote 0.80, charger 0.79).*
+
+## What it does
+
+Given a photo of a table, it draws a box around each of 7 objects and names it: **book, bottle, cell phone, charger, cup, pen, remote**.
+
+The project has two stages:
+
+1. **Classifier:** looks at one object in a photo and names it.
+2. **Detector:** finds several objects in a cluttered photo, with a box and a label for each.
+
+## Results
+
+### Stage 1: classifier (7 classes, tested on 70 of my own photos)
+
+Trained a pretrained ResNet18 on public COCO object crops plus a few of my own photos, and tested it only on my own photos.
+
+| | Result |
+|---|---|
+| Test accuracy (70 photos, 10 per class) | **94.3%** |
+| Weakest classes | cup and remote (8/10 each) |
+
+Earlier steps: a small CNN on Fashion-MNIST (90.3%), transfer learning on Flowers102 (80.2%), and a 3-object pilot on my own photos (about 90 to 93%, a one-photo difference between two runs, so not significant).
+
+### Stage 2: detector (Faster R-CNN, fine-tuned)
+
+COCO-pretrained Faster R-CNN with a new head for my 7 classes, trained on 36 labelled photos (158 boxes) and tested on 10 photos (52 boxes) it never saw.
+
+| Overlap rule | Recall (real objects found) | Precision (its boxes that were right) |
+|---|---|---|
+| IoU ≥ 0.5 | **100%** (52 of 52) | **96%** |
+| IoU ≥ 0.75 (stricter) | 94% | 91% |
+
+For comparison, the COCO-pretrained detector before fine-tuning (notebook 06) could not see pen or charger at all: it called a pen a "knife" and a charger cable a "toothbrush".
+
+### Demo on new photos
+
+Tested on photos that are in neither the train nor the test set. It found phone, charger, bottle, pen, book and remote correctly at 0.97 to 1.00. One failure: a computer mouse, an object it has never seen, was labelled `cell_phone` (0.53), because the model can only name the 7 classes it knows. A higher confidence threshold (0.8) removed that box in this photo, but I have not measured what a higher threshold does to recall on the test set.
+
+## Limits
+
+- **One main table, same objects.** The training and test photos are all of my own objects on one study table, so the model has learned *my* pen, mug and bottle, not pens, mugs and bottles in general. A few informal demo photos on other surfaces worked, but I have not measured performance on other surfaces, lighting or other examples of these objects.
+- **Small test sets.** 70 photos for the classifier and 10 photos (52 objects) for the detector. The numbers are an encouraging sign, not a precise score, and some classes have only 4 to 10 test objects.
+- **Single runs.** Each result comes from one training run, with no repeats to measure variation.
+- **Unknown objects may get forced into a known class**
+- Not a robot: it finds objects in photos, and does not plan or move anything.
+
+## Repository
+
+| Notebook | What it does |
+|---|---|
+| `01_pytorch_basics.ipynb` | Tensors, autograd, a training loop, a small CNN |
+| `02_transfer_learning.ipynb` | Pretrained ResNet18 on Flowers102 |
+| `03_own_dataset.ipynb` | 3 custom objects, augmentation, failure analysis |
+| `04_coco_data.ipynb` | Building a dataset from COCO object crops |
+| `05_merge_and_transfer.ipynb` | 7-class classifier: COCO crops + my photos, tested on my photos |
+| `06_pretrained_detector.ipynb` | A ready-made COCO detector on my photos (it cannot see pen or charger) |
+| `07_detector_train_test.ipynb` | Fine-tuning the detector on my labelled photos, precision and recall per class |
+| `08_demo.ipynb` | Upload a new photo and see the boxes |
+
+## Data and model
+
+- **My photos and labels are private** and are not in this repo. Labels were drawn by hand in makesense.ai (COCO JSON export). The charger box covers the white adapter only, not the cable.
+- **Public data:** object crops from COCO (cocodataset.org), downloaded inside the notebook, not stored here. Check COCO's terms before reuse.
+- **Model weights (166 MB) are stored privately** and are not in this repo. They can be rebuilt by running notebook 07 on a GPU.
+
+## Running it
+
+Built for Google Colab (GPU recommended for notebook 07, CPU is fine for the demo). To run the detector notebook with your own photos, create:
+
+```
+detect_labeled/
+  train/   photos + labels (COCO JSON from makesense.ai)
+  test/    photos + labels (COCO JSON)
+```
+
+and set the path at the top of the notebook. Class names: book, bottle, cell_phone, charger, cup, pen, remote.
 
 ## Next
-- More objects, varied lighting, a fresh test set
-- Mix in public data, fine-tune deeper layers, object detection
 
-## Run it
-Google Colab with a GPU. The dataset is my own photos and is private, so set `DATA_ROOT` in the notebook to your own folder of photos (one subfolder per object).
+- Test on other surfaces, lighting and other examples of each object
+- Measure the effect of the confidence threshold on the test set
+- A lighter detector for a live camera demo
+- Simulation and ROS 2, towards connecting perception to a robot
+
+## Tools
+
+Python, PyTorch, torchvision, Google Colab, makesense.ai
+
+## Author
+
+Asmi Jain, B.Tech (Computer Science and Business Systems), Pandit Deendayal Energy University
