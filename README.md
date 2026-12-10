@@ -44,6 +44,28 @@ IoU = how much a predicted box overlaps the box I drew by hand (1.0 = identical)
 
 For comparison, the COCO-pretrained detector before fine-tuning (notebook 06) could not see pen or charger at all: it called a pen a "knife" and a charger cable a "toothbrush".
 
+## Dataset (detector)
+
+The detector is trained on a dataset I collected and labelled myself.
+
+- **46 phone photos** of my objects on a table (36 train, 10 test), with 3 to 6 objects per photo in different arrangements.
+- **210 hand-drawn boxes** in makesense.ai (158 train, 52 test), exported as COCO JSON. The code reads the JSON and scales the boxes along with the resized photo.
+- **Labelling rules:** one tight box per visible object; for the charger, the white adapter only, not the cable.
+- **Augmentation** (training photos only): random horizontal flip and colour jitter.
+
+| class | train boxes | test boxes |
+|---|---|---|
+| book | 28 | 9 |
+| bottle | 18 | 6 |
+| cell_phone | 19 | 6 |
+| charger | 24 | 9 |
+| cup | 29 | 10 |
+| pen | 29 | 8 |
+| remote | 11 | 4 |
+| **Total** | 158 | 52 |
+
+The classifier (Stage 1) also uses public COCO crops; see the Data section below.
+
 ### Demo on new photos
 
 Tested on photos that are in neither the train nor the test set. It found phone, charger, bottle, pen, book and remote correctly at 0.79 to 1.00. One failure: a computer mouse, an object it has never seen, was labelled `cell_phone` (0.53), because the model can only name the 7 classes it knows. A higher confidence threshold (0.8) removed that box in this photo, but I have not measured what a higher threshold does to recall on the test set.
