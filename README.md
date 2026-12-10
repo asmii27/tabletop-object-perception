@@ -52,7 +52,7 @@ Tested on photos that are in neither the train nor the test set. It found phone,
 
 - **One main table, same objects.** The training and test photos are all of my own objects on one study table, so the model has learned *my* pen, mug and bottle, not pens, mugs and bottles in general. A few informal demo photos on other surfaces worked, but I have not measured performance on other surfaces, lighting or other examples of these objects.
 - **Small test sets.** 70 photos for the classifier and 10 photos (52 objects) for the detector. The numbers are an encouraging sign, not a precise score, and some classes have only 4 to 10 test objects.
-- **Single runs.** Each result comes from one training run, with no repeats to measure variation.
+- **Run-to-run variation.** I trained the same setup twice. At IoU 0.5 both runs found 52 of 52 objects, with precision 96% and 98%. At IoU 0.75, recall was 94% and 92%. The differences are small, but they show these numbers are not exact, and I did not average over many runs.
 - **Unknown objects may get forced into a known class.**
 - Not a robot: it finds objects in photos, and does not plan or move anything.
 
